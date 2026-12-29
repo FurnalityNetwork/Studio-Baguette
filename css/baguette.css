@@ -189,7 +189,7 @@ form.contact{display:grid;gap:18px;max-width:720px}
 /* ---- Pied de page Studio ---- */
 .site-footer{background:var(--crumb);border-top:1px solid var(--line);margin-top:60px;padding:48px 0 22px}
 .site-footer a{text-decoration:none}.site-footer a:hover{color:var(--crust-text)}
-.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.fgrid{display:grid;grid-template-columns:2fr 1fr;gap:40px}
 @media (max-width:760px){.fgrid{grid-template-columns:1fr}}
 .site-footer h4{font-size:11px;letter-spacing:.16em;color:var(--crust-text);margin-bottom:14px}
 .site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:16px}
@@ -227,4 +227,4 @@ noscript .notice{margin:20px}
 /* ---- Anton : toujours en majuscules ---- */
 h1,h2,.stat b,.poster .big,.avatar,.f404 .big{text-transform:uppercase;font-synthesis:none}
 h1,h2{letter-spacing:.015em;line-height:1.2}
-@media (min-width:761px){.fgrid.social{grid-template-columns:2fr 1fr 1fr 1fr}}
+@media (min-width:761px){.fgrid.social{grid-template-columns:2fr 1fr 1fr}}
