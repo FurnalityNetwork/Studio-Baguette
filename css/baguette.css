@@ -5,7 +5,7 @@
    ============================================================ */
 
 /* ---- Polices (dépôt Furnality « Asset ») ---- */
-@font-face{font-family:"Sotech";src:url("https://raw.githack.com/FurnalityNetwork/Asset/main/Assets/FONT/Sotech/Sotech.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Anton";src:url("https://raw.githack.com/FurnalityNetwork/Asset/main/Assets/FONT/Anton/Anton.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Caledonian";src:url("https://raw.githack.com/FurnalityNetwork/Asset/main/Assets/FONT/CALEDONIAN_FONT/Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Caledonian";src:url("https://raw.githack.com/FurnalityNetwork/Asset/main/Assets/FONT/CALEDONIAN_FONT/Regular%20Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Caledonian";src:url("https://raw.githack.com/FurnalityNetwork/Asset/main/Assets/FONT/CALEDONIAN_FONT/Medium.ttf") format("truetype");font-weight:500;font-style:normal;font-display:swap}
@@ -24,7 +24,7 @@
   --line:#D9CDB8;         /* filets */
   --on-crust:#141414;     /* texte posé sur un aplat doré */
        
-  --font-display:"Sotech","Eurostile","Arial Black",sans-serif;
+  --font-display:"Anton","Oswald",Impact,sans-serif;
   --font-text:"Caledonian","Helvetica Neue",Arial,sans-serif;
   --max:1180px;
   --header-h:68px;--bar-h:68px;
@@ -223,3 +223,8 @@ noscript .notice{margin:20px}
 
 @media (max-width:700px){.hero .mark{display:none}}
 .chain h3{font-size:clamp(13px,1.35vw,16px);overflow-wrap:anywhere}
+
+/* ---- Anton : toujours en majuscules ---- */
+h1,h2,.stat b,.poster .big,.avatar,.f404 .big{text-transform:uppercase;font-synthesis:none}
+h1,h2{letter-spacing:.015em;line-height:1.2}
+@media (min-width:761px){.fgrid.social{grid-template-columns:2fr 1fr 1fr 1fr}}
