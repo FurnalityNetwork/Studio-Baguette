@@ -9,14 +9,13 @@ var CFG={
   FORM_ENDPOINT:"/api/contact", /* envoi par e-mail (voir _worker.js) */
   CONTACT_HINT:"Envoie le message ci-dessous au Studio Baguette."
 };
-CFG.DATA="/data/";
 (function(){
 "use strict";
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var STATUTS={en_cours:"En cours",termine:"Terminé",a_venir:"À venir"};
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function getJson(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
-function load(n){return getJson("/api/sb/"+n).catch(function(){return getJson(CFG.DATA+n+".json")})}  /* D1, sinon JSON de secours */
+function load(n){return getJson("/api/sb/"+n)}  /* D1 uniquement : aucune donnée de secours */
 function fdate(d){var x=new Date(d+"T12:00:00");return isNaN(x)?d:x.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}
 function initials(t){return t.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()||"SB"}
 
@@ -46,7 +45,8 @@ var page=document.body.getAttribute("data-page");
 if(page==="home"){
   load("productions").then(function(P){
     var v=P.filter(function(p){return p.vedette}).slice(0,4);
-    $("#featured").innerHTML=v.map(card).join("");
+    if(!v.length)v=P.slice(0,4);
+    $("#featured").innerHTML=v.length?v.map(card).join(""):'<div class="empty" style="grid-column:1/-1">Les productions arrivent bientôt.</div>';
     $("#stat-prod").textContent=P.length;
     $("#stat-cours").textContent=P.filter(function(p){return p.statut==="en_cours"}).length;
     $("#stat-venir").textContent=P.filter(function(p){return p.statut==="a_venir"}).length;
@@ -82,7 +82,7 @@ if(page==="productions"){
 if(page==="production"){
   var id=new URLSearchParams(location.search).get("id");
   load("productions").then(function(P){
-    var i=P.findIndex(function(p){return p.id===id}),p=P[i];
+    var i=P.findIndex(function(p){return String(p.id)===id}),p=P[i];
     if(!p){$("#fiche").innerHTML='<div class="empty">Production introuvable. <a href="/productions.html">Voir toutes les productions</a></div>';return}
     document.title=p.titre+" — Studio Baguette";
     var liens=(p.liens||[]).map(function(l){return '<a class="btn ghost" href="'+esc(l.url)+'" rel="noopener">'+esc(l.label)+'</a>'}).join("");
@@ -97,7 +97,7 @@ if(page==="production"){
 /* ---- Équipe ---- */
 if(page==="equipe"){
   load("equipe").then(function(E){
-    $("#people").innerHTML=E.map(function(m){return '<article class="person rv"><div class="avatar" aria-hidden="true">'+esc(initials(m.pseudo||m.nom))+'</div><h3>'+esc(m.pseudo||m.nom)+'</h3><p class="role">'+esc(m.role)+'</p><p>'+esc(m.bio)+'</p></article>'}).join("");reveal();
+    $("#people").innerHTML=E.map(function(m){return '<article class="person rv"><div class="avatar" aria-hidden="true">'+esc(initials(m.pseudo||m.nom))+'</div><h3>'+esc(m.pseudo||m.nom)+'</h3><p class="role">'+esc(m.role)+'</p><p>'+esc(m.bio)+'</p></article>'}).join("")||'<div class="empty" style="grid-column:1/-1">L’équipe sera bientôt présentée.</div>';reveal();
   }).catch(function(){fail($("#people"))});
 }
 
@@ -125,6 +125,16 @@ if(page==="contact"){
       .then(function(r){if(!r.ok)throw 0;done(true)}).catch(function(){btn.disabled=false;err.textContent="L'envoi a échoué. Réessaie ou contacte-nous directement."});
   });
 }
+
+/* ---- Réseaux sociaux du studio (table sb_footer_links) ---- */
+var grid=$(".site-footer .fgrid");
+if(grid)load("liens").then(function(L){
+  L=L.filter(function(l){return /^(https?:\/\/|mailto:)/i.test(l.url)});
+  if(!L.length)return;
+  var d=document.createElement("div");
+  d.innerHTML="<h4>Nous suivre</h4><ul>"+L.map(function(l){return '<li><a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>'}).join("")+"</ul>";
+  grid.appendChild(d);grid.classList.add("social");
+}).catch(function(){});
 
 /* ---- Mentions légales : renvoi vers Furnality ---- */
 $$("[data-mentions]").forEach(function(a){a.href=CFG.MENTIONS_URL;a.rel="noopener"});
