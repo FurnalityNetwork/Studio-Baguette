@@ -2,14 +2,17 @@
    Liaison D1 : DB. Secrets : RESEND_API_KEY, DEST_EMAIL. */
 const QUERIES = {
   "/api/sb/productions": "SELECT * FROM sb_productions WHERE visible = 1 ORDER BY ordre, titre",
-  "/api/sb/equipe": "SELECT nom, pseudo, role, bio FROM sb_equipe WHERE visible = 1 ORDER BY ordre, pseudo"
+  "/api/sb/equipe": "SELECT nom, pseudo, role, bio FROM sb_equipe WHERE visible = 1 ORDER BY ordre, pseudo",
+  "/api/sb/liens": "SELECT id, label, url FROM sb_footer_links ORDER BY id"
 };
 
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
 const list = (v) => {
-  try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; }
+  if (!v) return [];
+  try { const a = JSON.parse(v); if (Array.isArray(a)) return a; } catch {}
+  return String(v).split(",").map((x) => x.trim()).filter(Boolean); // accepte aussi "A, B, C"
 };
 
 async function catalogue(env, path) {
@@ -17,7 +20,7 @@ async function catalogue(env, path) {
   if (path === "/api/sb/productions") {
     for (const p of results) {
       p.equipe = list(p.equipe);
-      p.liens = list(p.liens);
+      p.liens = list(p.liens).filter((l) => /^https?:\/\//i.test(l?.url));
       p.vedette = Boolean(p.vedette);
     }
   }
