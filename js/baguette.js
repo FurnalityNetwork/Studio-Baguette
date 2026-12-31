@@ -141,7 +141,7 @@ if(page==="contact"){
     }
     if(!cfg.FORM_ENDPOINT){done(false);return}
     fetch(cfg.FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text,data:d})})
-      .then(function(r){if(!r.ok)throw 0;done(true)}).catch(function(){btn.disabled=false;err.textContent="L'envoi a échoué. Réessaie ou contacte-nous directement."});
+      .then(function(r){if(r.status===503){done(false);return}if(!r.ok)throw 0;done(true)}).catch(function(){btn.disabled=false;err.textContent="L'envoi a échoué. Réessaie ou contacte-nous directement."});
   });
 }
 
@@ -149,11 +149,11 @@ if(page==="contact"){
 var grid=$(".site-footer .fgrid");
 if(grid)load("liens").then(function(L){
   L=L.filter(function(l){return /^(https?:\/\/|mailto:)/i.test(l.url)});
-  if(!L.length)return;
+  if(!L.length){console.info("Pied de page : aucun lien valide dans sb_footer_links");return}
   var d=document.createElement("div");
   d.innerHTML="<h4>Nous suivre</h4><ul>"+L.map(function(l){return '<li><a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a></li>'}).join("")+"</ul>";
   grid.appendChild(d);grid.classList.add("social");
-}).catch(function(){});
+}).catch(function(e){console.warn("Liens du pied de page indisponibles :",e)});
 
 /* ---- Mentions légales : renvoi vers Furnality ---- */
 $$("[data-mentions]").forEach(function(a){a.href=CFG.MENTIONS_URL;a.rel="noopener"});
